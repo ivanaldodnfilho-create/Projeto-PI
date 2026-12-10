@@ -6,11 +6,11 @@
         <h1>Agendamento de laboratórios em um só lugar</h1>
         <p>Reserve horários, acompanhe as reservas ativas e consulte a disponibilidade dos laboratórios do campus.</p>
     </div>
-     #{if session['perfilUsuario'] == 'ADMIN'}<!-- novo -->
+     #{if session['perfilUsuario'] == 'ADMIN'}
     <a href="@{Agendamentos.form()}" class="btn btn-light fw-semibold">
         <i class="bi bi-plus-circle"></i> Novo agendamento
     </a>
-    #{/if}<!-- novo -->
+    #{/if}
 </section>
 
 <div class="sal-card">
@@ -25,12 +25,12 @@
                         <i class="bi bi-calendar-week fs-3 text-success"></i>
                         <div>
                             <div class="fw-semibold text-dark">Ver agendamentos</div>
-                            <div class="small text-secondary">${session['perfilUsuario'] == 'ADMIN' ? 'Listar, buscar, editar ou remover reservas' : 'Listar e buscar reservas'}</div><!-- novo -->
+                            <div class="small text-secondary">${session['perfilUsuario'] == 'ADMIN' ? 'Listar, buscar, editar ou remover reservas' : 'Listar e buscar reservas'}</div>
                         </div>
                     </div>
                 </a>
             </div>
-             #{if session['perfilUsuario'] == 'ADMIN'}<!-- novo -->
+             #{if session['perfilUsuario'] == 'ADMIN'}
             <div class="col-md-12">
                 <a href="@{Agendamentos.form()}" class="text-decoration-none">
                     <div class="d-flex align-items-center gap-3 p-3 rounded-3 border sal-quick-link">
@@ -42,7 +42,7 @@
                     </div>
                 </a>
             </div>
-            #{/if}<!-- novo -->
+            #{/if}
         </div>
     </div>
 </div>

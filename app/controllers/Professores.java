@@ -9,6 +9,7 @@ import models.Perfil;
 import models.Professor;
 import models.Status;
 import play.data.validation.Valid;
+import play.libs.Crypto;
 import play.db.jpa.Blob;
 import play.libs.MimeTypes;
 import play.mvc.Controller;
@@ -102,6 +103,7 @@ public class Professores extends Controller {
 		}
 
 		professor.email = professor.email.toLowerCase();
+		professor.senha = Crypto.passwordHash(professor.senha);
 		professor.save();
 		flash.success("Professor cadastrado com sucesso!");
 		listar(null);

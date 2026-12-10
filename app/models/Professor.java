@@ -12,6 +12,7 @@ import play.data.validation.MinSize;
 import play.data.validation.Required;
 import play.db.jpa.Blob;
 import play.db.jpa.Model;
+import play.libs.Crypto;
 
 @Entity
 public class Professor extends Model {
@@ -54,7 +55,7 @@ public class Professor extends Model {
 	// Busca o usuário pelo login e senha (professor removido não entra).
 	public static Professor obterUsuario(String login, String senha) {
 		return Professor.find("login = ?1 and senha = ?2 and status != ?3",
-				login, senha, Status.INATIVO).first();
+				login, Crypto.passwordHash(senha), Status.INATIVO).first();
 	}
 
 	public static List<Professor> listarAtivos() {

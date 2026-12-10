@@ -6,25 +6,24 @@
         <h1>Agendamentos de laboratórios</h1>
         <p>Reservas ativas de laboratórios. Registros removidos não são exibidos.</p>
     </div>
-    #{if session['perfilUsuario'] == 'ADMIN'}<!-- novo -->
+    #{if session['perfilUsuario'] == 'ADMIN'}
     <a href="@{Agendamentos.form()}" class="btn btn-sal-primary">
         <i class="bi bi-plus-circle"></i> Novo agendamento
     </a>
-    #{/if} <!-- novo -->
+    #{/if} 
 </div>
-
 <div class="sal-card">
     <div class="sal-card-header">
         <h2><i class="bi bi-calendar-week"></i> Reservas</h2>
-        <form action="@{Agendamentos.listar}" method="get" class="sal-search">
-            <input type="text" class="form-control" name="termo" value="${termo}" placeholder="Buscar por nome ou email" />
+        <form id="formBusca" action="@{Agendamentos.listar}" method="get" class="sal-search">
+            <input type="text" id="termo" class="form-control" name="termo" value="${termo}" placeholder="Buscar por nome ou email" />
             <button type="submit" class="btn btn-sal-outline">
                 <i class="bi bi-search"></i>
             </button>
         </form>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive" id="tabelaWrapper">
         <table class="table sal-table">
             <thead>
                 <tr>
@@ -36,66 +35,87 @@
                     <th class="text-end">Ações</th>
                 </tr>
             </thead>
-            <tbody>
-                #{list items:agendamentos, as:'a'}
-                    <tr>
-                        <td>
-                            <div class="fw-semibold text-dark">${a.nomeResponsavel}</div>
-                            <div class="small text-secondary">${a.email}</div>
-                        </td>
-                        <td>
-                            <span class="sal-tag"><i class="bi bi-person-badge"></i> ${a.professor?.nome ?: 'Sem professor'}</span>
-                        </td>
-                        <td>
-                            <span class="sal-tag"><i class="bi bi-building"></i> ${a.laboratorio?.nome ?: 'Sem laboratório'}</span>
-                        </td>
-                        <td>
-                            <div class="sal-datetime">
-                                <span class="sal-date">${a.dataHoraInicio?.format('dd/MM/yyyy')}</span>
-                                <span class="sal-time">${a.dataHoraInicio?.format('HH:mm')}</span>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="sal-datetime">
-                                <span class="sal-date">${a.dataHoraFim?.format('dd/MM/yyyy')}</span>
-                                <span class="sal-time">${a.dataHoraFim?.format('HH:mm')}</span>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="sal-actions">
-                                <a href="@{Agendamentos.detalhar(a.id)}" class="btn btn-sal-outline" title="Detalhar">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                 #{if session['perfilUsuario'] == 'ADMIN'} <!-- novo -->
-                                <a href="@{Agendamentos.editar(a.id)}" class="btn btn-sal-outline" title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                
-                                <a href="@{Agendamentos.remover(a.id)}" class="btn btn-outline-danger" title="Remover"
-                                   onclick="return confirm('Remover o agendamento de ${a.nomeResponsavel}?');">
-                                    <i class="bi bi-trash"></i>
-                                </a>
-                                #{/if}<!-- novo -->
-                            </div>
-                        </td>
-                    </tr>
-                #{/list}
-            </tbody>
+            <tbody id="resultado"></tbody>
         </table>
     </div>
-    #{else}
-        <div class="sal-empty">
-            <i class="bi bi-calendar-x"></i>
-            #{if termo}
-                <p class="mb-1">Nenhum agendamento encontrado para "<strong>${termo}</strong>".</p>
-                <a href="@{Agendamentos.listar()}">Limpar busca</a>
-            #{/if}
-            #{else}
-                <p class="mb-1">Nenhum agendamento cadastrado.</p>
-                 #{if session['perfilUsuario'] == 'ADMIN'}<!-- novo -->
-                <a href="@{Agendamentos.form()}">Criar o primeiro agendamento</a>
-                #{/if}<!-- novo -->
-            #{/else}
-        </div>
-    #{/else}
+
+    <div class="sal-empty" id="vazio" style="display:none">
+        <i class="bi bi-calendar-x"></i>
+        <p class="mb-1" id="msgVazio"></p>
+    </div>
 </div>
+
+#{set 'moreScripts'}
+<script type="text/javascript">
+$(document).ready(function() {
+    var ehAdmin = ${session['perfilUsuario'] == 'ADMIN'};
+    var urlLista = "@{Agendamentos.listarAjax()}";
+
+    // Evita que um nome com <script> vire HTML (XSS)
+    function esc(texto) {
+        return $("<div/>").text(texto == null ? "" : texto).html();
+    }
+
+    function linha(a) {
+        var acoes = '<a href="/agendamentos/detalhar?id=' + a.id + '" class="btn btn-sal-outline" title="Detalhar"><i class="bi bi-eye"></i></a>';
+        if (ehAdmin) {
+            acoes += ' <a href="/agendamentos/editar?id=' + a.id + '" class="btn btn-sal-outline" title="Editar"><i class="bi bi-pencil"></i></a>'
+                   + ' <a href="/agendamentos/remover?id=' + a.id + '" class="btn btn-outline-danger btn-remover" title="Remover"><i class="bi bi-trash"></i></a>';
+        }
+        return '<tr>'
+            + '<td><div class="fw-semibold text-dark nome">' + esc(a.nomeResponsavel) + '</div>'
+            +     '<div class="small text-secondary">' + esc(a.email) + '</div></td>'
+            + '<td><span class="sal-tag"><i class="bi bi-person-badge"></i> ' + esc(a.professor) + '</span></td>'
+            + '<td><span class="sal-tag"><i class="bi bi-building"></i> ' + esc(a.laboratorio) + '</span></td>'
+            + '<td><div class="sal-datetime"><span class="sal-date">' + a.dataInicio + '</span> <span class="sal-time">' + a.horaInicio + '</span></div></td>'
+            + '<td><div class="sal-datetime"><span class="sal-date">' + a.dataFim + '</span> <span class="sal-time">' + a.horaFim + '</span></div></td>'
+            + '<td><div class="sal-actions">' + acoes + '</div></td>'
+            + '</tr>';
+    }
+
+    function mostrarVazio(mensagem) {
+        $("#tabelaWrapper").hide();
+        $("#msgVazio").text(mensagem);
+        $("#vazio").show();
+    }
+
+    function buscar(termo) {
+        $.ajax({
+            type: "GET",
+            url: urlLista,
+            data: { termo: termo },
+            dataType: "json",
+            success: function(data) {
+                $("#resultado").empty();
+                if (data.length == 0) {
+                    mostrarVazio(termo ? 'Nenhum agendamento encontrado para "' + termo + '".'
+                                       : 'Nenhum agendamento cadastrado.');
+                    return;
+                }
+                $("#vazio").hide();
+                $("#tabelaWrapper").show();
+                $.each(data, function(i, item) {
+                    $("#resultado").append(linha(item));
+                });
+            },
+            error: function() {
+                mostrarVazio("Não foi possível carregar os agendamentos. Sua sessão pode ter expirado.");
+            }
+        });
+    }
+
+    // Confirmação de remoção (o link é criado dinamicamente, então usamos delegate)
+    $("#resultado").delegate(".btn-remover", "click", function() {
+        var nome = $(this).closest("tr").find(".nome").text();
+        return confirm("Remover o agendamento de " + nome + "?");
+    });
+
+    $("#formBusca").submit(function(e) {
+        e.preventDefault();               // impede o recarregamento da página
+        buscar($.trim($("#termo").val()));
+    });
+
+    buscar($.trim($("#termo").val()));    // carga inicial da tabela
+});
+</script>
+#{/set}

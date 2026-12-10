@@ -27,7 +27,7 @@
                 <span class="sal-topbar-name">Sistema de Agendamento de Laboratórios</span>
             </div>
             <div class="sal-topbar-org">
-            <!-- NOVO: só aparece se houver usuário na session -->
+            <!-- Só aparece se houver usuário na session -->
             #{if session['usuarioLogado']}
             <div class="d-flex align-items-center gap-2 ms-3">
         <span class="text-white small">
@@ -39,9 +39,6 @@
         </a>
     </div>
 #{/if}
-    
-                <span class="sal-topbar-org-name">IFRN</span>
-                <span class="sal-topbar-org-campus">Campus João Câmara</span>
             </div>
         </header>
 
@@ -50,9 +47,9 @@
                 <ul class="sal-nav">
                     <li><a href="@{Application.index()}" class="sal-nav-link"><i class="bi bi-house-door"></i> Início</a></li>
                     <li><a href="@{Agendamentos.listar()}" class="sal-nav-link"><i class="bi bi-calendar-week"></i> Agendamentos</a></li>
-                   #{if session['perfilUsuario'] == 'ADMIN'}  <!-- novo -->
+                   #{if session['perfilUsuario'] == 'ADMIN'}
                     <li><a href="@{Agendamentos.form()}" class="sal-nav-link"><i class="bi bi-plus-circle"></i> Novo agendamento</a></li>
-                    #{/if}  <!-- novo -->
+                    #{/if}
                     <li><a href="@{Professores.listar()}" class="sal-nav-link"><i class="bi bi-person-badge"></i> Professores</a></li>
                     <li><a href="@{Laboratorios.listar()}" class="sal-nav-link"><i class="bi bi-building"></i> Laboratórios</a></li>
                 </ul>

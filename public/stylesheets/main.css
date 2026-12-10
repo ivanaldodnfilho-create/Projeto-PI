@@ -115,19 +115,6 @@ a:hover { color: var(--sal-green-900); }
   margin-left: auto;
   text-align: right;
   line-height: 1.15;
-  padding-left: .75rem;
-  border-left: 1px solid rgba(255,255,255,.2);
-}
-.sal-topbar-org-name {
-  display: block;
-  font-weight: 700;
-  font-size: .85rem;
-  letter-spacing: .03em;
-}
-.sal-topbar-org-campus {
-  display: block;
-  font-size: .72rem;
-  color: rgba(255,255,255,.7);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -442,7 +429,6 @@ a:hover { color: var(--sal-green-900); }
     z-index: 1020;
   }
   .sal-content { margin-left: 0; padding: 1.25rem 1rem 3rem; }
-  .sal-topbar-org-campus { display: none; }
 }
 
 @media (max-width: 575.98px) {

@@ -1,7 +1,9 @@
 package controllers;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import dto.AgendamentoDto;
 import exceptions.AgendamentoConflitanteException;
 import models.Agendamento;
 import models.Laboratorio;
@@ -12,6 +14,7 @@ import play.mvc.Controller;
 import play.mvc.With;
 import security.Administrador;
 import security.Seguranca;
+import java.util.Date;
 
 @With(Seguranca.class) //faz com que  TODAS as actions desta classe exigem login
 public class Agendamentos extends Controller {
@@ -32,7 +35,12 @@ public class Agendamentos extends Controller {
 		renderTemplate("Agendamentos/form.html", a, laboratorios, professores);
 	}
 
-	public static void listar(String termo) {
+	public static void listar(String termo) { //action trocada, agora só tem a assinatura, a action de listar foi colocada em listarAjax
+		render(termo);
+	}
+	
+	public static void listarAjax(String termo) {
+		//action que estava em listar estar aqui agora
 		List<Agendamento> agendamentos = null;
 		if (termo == null) {
 			agendamentos = Agendamento.find("status != ?1", Status.INATIVO).fetch();
@@ -41,8 +49,21 @@ public class Agendamentos extends Controller {
 				"status != ?1 and (lower(nomeResponsavel) like ?2 or lower(email) like ?2)",
 				Status.INATIVO, "%" + termo.toLowerCase() + "%").fetch();
 		}
-		render(agendamentos, termo);
+		// Converte para DTO e devolve em JSON
+		List<AgendamentoDto> dtos = new ArrayList<AgendamentoDto>();
+		for (Agendamento a : agendamentos) {
+			dtos.add(new AgendamentoDto(a));
+		}
+		renderJSON(dtos);
 	}
+	// Verifica se já existe agendamento no laboratório nesse período
+	@Administrador
+	public static void verificarConflito(Long laboratorioId, Date inicio, Date fim, Long idAtual) {
+		Laboratorio lab = Laboratorio.findById(laboratorioId);
+		boolean conflito = Agendamento.existeConflitoDeHorario(lab, inicio, fim, idAtual);
+		renderJSON("{\"conflito\": " + conflito + "}");
+	}
+		
 
 	
 	public static void detalhar(Long id) {
@@ -82,10 +103,9 @@ public class Agendamentos extends Controller {
 	public static void remover(Long id) {
 		Agendamento agendamento = Agendamento.findById(id);
 		agendamento.status = Status.INATIVO;
-		
-		boolean edicao = agendamento.id != null; // tem que vir ANTES do save()
 		agendamento.save();
-		flash.success(edicao ? "Agendamento atualizado com sucesso!" : "Agendamento cadastrado com sucesso!");
+		
+		flash.success("Agendamento removido com sucesso!");
 		listar(null);
 	}
 }
