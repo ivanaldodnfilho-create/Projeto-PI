@@ -73,6 +73,10 @@ public class Agendamentos extends Controller {
 
 	@Administrador
 	public static void salvar(@Valid Agendamento agendamento) {
+		// fim > início e bloqueio de datas passadas
+		for (java.util.Map.Entry<String, String> erro : agendamento.validarPeriodo().entrySet()) {
+			validation.addError(erro.getKey(), erro.getValue());
+		}
 		if (validation.hasErrors()) {
 			Agendamento a = agendamento;
 			List<Laboratorio> laboratorios = Laboratorio.listarAtivos();
@@ -84,8 +88,11 @@ public class Agendamentos extends Controller {
 		agendamento.email = agendamento.email.toLowerCase();
 
 		try {
+			// verificação + gravação na mesma transação, com lock no laboratório (evita concorrência)
 			agendamento.validarConflitoDeHorario();
+			agendamento.save();
 		} catch (AgendamentoConflitanteException e) {
+			play.db.jpa.JPA.setRollbackOnly(); // descarta alterações na entidade (ex.: edição)
 			flash.error(e.getMessage());
 			Agendamento a = agendamento;
 			List<Laboratorio> laboratorios = Laboratorio.listarAtivos();
@@ -94,7 +101,6 @@ public class Agendamentos extends Controller {
 			return;
 		}
 
-		agendamento.save();
 		flash.success("Agendamento cadastrado com sucesso!");
 		listar(null);
 	}
